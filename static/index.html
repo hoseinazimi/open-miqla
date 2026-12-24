@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OpenMiqla Studio — تدوین هوشمند شورتس و ریلز</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ["Vazirmatn", "system-ui", "sans-serif"] },
+          colors: {
+            studio: {
+              bg: "#0B0D10",
+              surface: "#12151B",
+              input: "#181C24",
+              border: "#232834",
+              muted: "#8E97A8",
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    body { background-color: #0B0D10; color: #F4F6FA; line-height: 1.7; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    :focus-visible { outline: 2px solid #F59E0B; outline-offset: 2px; }
+    .drop-active { border-color: #F59E0B !important; background-color: rgba(245, 158, 11, 0.08) !important; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+    .studio-scroll::-webkit-scrollbar { width: 6px; }
+    .studio-scroll::-webkit-scrollbar-track { background: #12151B; }
+    .studio-scroll::-webkit-scrollbar-thumb { background: #2A3140; border-radius: 99px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <header class="sticky top-0 z-30 border-b border-studio-border bg-studio-bg/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-amber-500 text-studio-bg flex items-center justify-center font-extrabold text-lg" aria-hidden="true">
+          M
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-none">OpenMiqla Studio</h1>
+          <p class="text-[11px] text-studio-muted mt-1 hidden sm:block">تبدیل هوشمند ویدیو به شورتس ۹:۱۶ با تعقیب چهره و زیرنویس فارسی</p>
+        </div>
+      </div>
+
+      <nav aria-label="مراحل پردازش" class="hidden md:flex items-center gap-2 text-xs">
+        <span id="step1" class="px-3 py-1.5 rounded-full border border-amber-500/50 bg-amber-500/10 text-amber-300 font-medium">۱. ورودی</span>
+        <span class="text-studio-border">—</span>
+        <span id="step2" class="px-3 py-1.5 rounded-full border border-studio-border text-studio-muted">۲. تحلیل AI</span>
+        <span class="text-studio-border">—</span>
+        <span id="step3" class="px-3 py-1.5 rounded-full border border-studio-border text-studio-muted">۳. ویرایش زیرنویس</span>
+        <span class="text-studio-border">—</span>
+        <span id="step4" class="px-3 py-1.5 rounded-full border border-studio-border text-studio-muted">۴. خروجی نهایی</span>
+      </nav>
+    </div>
+  </header>
+
+  <div id="toast" role="status" aria-live="polite"
+    class="fixed bottom-5 left-5 z-50 hidden max-w-sm px-4 py-3 rounded-xl border text-sm font-medium shadow-2xl transition-all"></div>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <section aria-labelledby="input-heading" class="grid lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-8 bg-studio-surface border border-studio-border rounded-2xl p-5 sm:p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-studio-border pb-4">
+          <h2 id="input-heading" class="text-base font-bold">منبع ویدیو را انتخاب کنید</h2>
+          <div role="tablist" class="inline-flex p-1 bg-studio-bg rounded-xl border border-studio-border">
+            <button type="button" role="tab" aria-selected="true" id="tabYoutube"
+              class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-studio-bg transition">
+              لینک یوتیوب
+            </button>
+            <button type="button" role="tab" aria-selected="false" id="tabUpload"
+              class="px-4 py-1.5 rounded-lg text-xs font-semibold text-studio-muted hover:text-white transition">
+              آپلود فایل MP4
+            </button>
+          </div>
+        </div>
+
+        <form id="clipForm" class="space-y-5">
+          <div id="youtubeBox" class="space-y-2">
+            <label for="url" class="block text-xs font-medium text-studio-muted">آدرس کامل ویدیوی یوتیوب</label>
+            <input id="url" type="url" placeholder="https://www.youtube.com/watch?v=..."
+              class="w-full px-4 py-3 rounded-xl bg-studio-input border border-studio-border text-sm text-left placeholder:text-studio-muted/60 focus:border-amber-500 transition" dir="ltr" />
+          </div>
+
+          <div id="uploadBox" class="hidden space-y-2">
+            <label for="videoFile" id="dropZone"
+              class="flex flex-col items-center justify-center w-full min-h-[152px] px-4 py-6 border-2 border-dashed border-studio-border hover:border-amber-500/70 rounded-xl cursor-pointer bg-studio-input/60 transition text-center">
+              <svg class="w-8 h-8 text-amber-400 mb-2" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+              </svg>
+              <span class="text-sm font-medium text-slate-200">فایل ویدیو را اینجا بکشید و رها کنید یا کلیک کنید</span>
+              <span id="fileName" class="text-xs text-studio-muted mt-1.5 tabular">فرمت‌های مجاز: MP4, MOV, MKV, WEBM (حداکثر ۵۰۰ مگابایت)</span>
+              <input id="videoFile" type="file" accept=".mp4,.mov,.mkv,.webm,video/*" class="hidden" />
+            </label>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="language" class="block text-xs font-medium text-studio-muted">زبان زیرنویس و تحلیل</label>
+              <select id="language" class="w-full px-3.5 py-2.5 rounded-xl bg-studio-input border border-studio-border text-sm focus:border-amber-500 transition">
+                <option value="fa">فارسی معیار (راست‌چین + وزیرمتن)</option>
+                <option value="en">English (Left-to-Right)</option>
+              </select>
+            </div>
+            <div class="space-y-1.5">
+              <label for="maxClips" class="block text-xs font-medium text-studio-muted">تعداد کلیپ‌های پیشنهادی (۱ تا ۵)</label>
+              <input id="maxClips" type="number" min="1" max="5" value="3"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-studio-input border border-studio-border text-sm tabular focus:border-amber-500 transition" />
+            </div>
+          </div>
+
+          <button id="submitBtn" type="submit"
+            class="w-full py-3.5 px-6 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-50 disabled:cursor-not-allowed text-studio-bg font-bold text-sm transition flex items-center justify-center gap-2">
+            <span>شروع تحلیل هوشمند ویدیو</span>
+          </button>
+        </form>
+      </div>
+
+      <aside class="lg:col-span-4 space-y-4">
+        <div id="statusCard" class="bg-studio-surface border border-studio-border rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-studio-muted">وضعیت موتور پردازش</span>
+            <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-slate-600"></span>
+          </div>
+          <p id="statusText" class="text-sm font-medium text-slate-200">آماده دریافت ویدیو</p>
+          <div id="progressBarWrap" class="hidden w-full h-1.5 bg-studio-input rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full bg-amber-500 w-1/3 animate-pulse rounded-full"></div>
+          </div>
+        </div>
+
+        <div class="bg-studio-surface border border-studio-border rounded-2xl p-5 space-y-3 text-xs text-studio-muted">
+          <h3 class="text-slate-200 font-semibold text-sm">معماری پردازش OpenMiqla</h3>
+          <ul class="space-y-2 list-disc list-inside leading-relaxed">
+            <li>تشخیص قلاب‌های وایرال و امتیازدهی ۱ تا ۱۰۰ با <strong>Gemini</strong></li>
+            <li>تعقیب خودکار چهره گوینده (Auto Reframe) با <strong>MediaPipe</strong></li>
+            <li>ویرایش کامل متن، استایل و زمان‌بندی زیرنویس قبل از رندر نهایی</li>
+            <li>رندر استاندارد فارسی بدون به‌هم‌ریختگی حروف با <strong>ASS / libass</strong></li>
+          </ul>
+        </div>
+      </aside>
+    </section>
+
+    <section id="reviewSection" class="hidden space-y-5">
+      <div class="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-4 bg-studio-surface/95 backdrop-blur-md p-4 sm:p-5 rounded-2xl border border-amber-500/40">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-amber-400">بازبینی و ویرایش زیرنویس‌ها</h2>
+          <p class="text-xs text-studio-muted mt-0.5">متن، نیم‌فاصله، رنگ یا موقعیت زیرنویس را تنظیم کنید؛ سپس رندر نهایی ۹:۱۶ را بزنید.</p>
+        </div>
+        <button id="confirmRenderBtn" type="button"
+          class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-studio-bg font-bold text-sm transition">
+          تأیید و رندر نهایی با FFmpeg
+        </button>
+      </div>
+
+      <!-- پنل تنظیم استایل زیرنویس + پیش‌نمایش زنده -->
+      <div class="bg-studio-surface p-5 rounded-2xl border border-studio-border grid md:grid-cols-12 gap-5 items-center">
+        <div class="md:col-span-8 grid sm:grid-cols-3 gap-4">
+          <div class="space-y-2">
+            <label for="subColor" class="block text-xs font-medium text-studio-muted">رنگ زیرنویس</label>
+            <div class="flex items-center gap-2">
+              <input id="subColor" type="color" value="#FFFF00"
+                class="w-9 h-9 rounded-lg bg-studio-input border border-studio-border cursor-pointer p-0.5" />
+              <div class="flex items-center gap-1.5" id="colorPresets">
+                <button type="button" data-color="#FFFF00" aria-label="زرد وایرال" class="w-6 h-6 rounded-full bg-[#FFFF00] border border-white/20"></button>
+                <button type="button" data-color="#FFFFFF" aria-label="سفید" class="w-6 h-6 rounded-full bg-white border border-white/20"></button>
+                <button type="button" data-color="#22C55E" aria-label="سبز" class="w-6 h-6 rounded-full bg-[#22C55E] border border-white/20"></button>
+                <button type="button" data-color="#F59E0B" aria-label="کهربایی" class="w-6 h-6 rounded-full bg-[#F59E0B] border border-white/20"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <label for="subSize" class="font-medium text-studio-muted">سایز فونت</label>
+              <span id="subSizeVal" class="text-amber-300 font-bold tabular">72px</span>
+            </div>
+            <input id="subSize" type="range" min="48" max="100" step="2" value="72"
+              class="w-full accent-amber-500 cursor-pointer" />
+          </div>
+
+          <div class="space-y-2">
+            <label for="subPos" class="block text-xs font-medium text-studio-muted">موقعیت در کادر ۹:۱۶</label>
+            <select id="subPos" class="w-full px-3 py-2 rounded-xl bg-studio-input border border-studio-border text-xs focus:border-amber-500">
+              <option value="bottom">پایین (Safe Zone استاندارد)</option>
+              <option value="middle">وسط تصویر</option>
+              <option value="top">بالای تصویر</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="md:col-span-4 bg-black rounded-xl border border-studio-border h-24 px-3 py-2 flex flex-col justify-end items-center overflow-hidden" id="subPreviewBox">
+          <span id="subPreviewText" class="font-extrabold text-center leading-snug"
+            style="color: #FFFF00; font-size: 18px; text-shadow: 0 2px 6px rgba(0,0,0,0.95), -1px -1px 0 #000, 1px 1px 0 #000;">
+            پیش‌نمایش زیرنویس فارسی
+          </span>
+        </div>
+      </div>
+
+      <div id="draftsContainer" class="space-y-6"></div>
+    </section>
+
+    <section id="resultsSection" class="hidden space-y-5">
+      <div class="flex items-center justify-between border-b border-studio-border pb-3">
+        <h2 class="text-lg font-bold">کلیپ‌های آماده انتشار</h2>
+        <span id="resultsCount" class="text-xs text-studio-muted tabular"></span>
+      </div>
+      <div id="results" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+    </section>
+  </main>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>

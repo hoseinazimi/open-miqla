@@ -1,0 +1,11 @@
+services:
+  open-miqla:
+    build: .
+    container_name: open-miqla
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./outputs:/app/outputs
+    restart: unless-stopped
